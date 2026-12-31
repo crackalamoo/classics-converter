@@ -124,7 +124,11 @@ function properOrthography(input, lang) {
         output = output.replaceAll('I','ı').replaceAll('İ','i');
         output = output.toLowerCase();
     } else if (lang === 'zh') {
-        output = cleanPinyin(output);
+        const normalized = output.normalize('NFC').replace(/[’ʼ]/g, "'");
+        const pinyin = cleanPinyin(normalized);
+        // Keep the original punctuation if this isn't a sequence of known syllables.
+        output = normalized === output || pinyin.split("'").every(s => Object.hasOwn(PINYIN_TO_XIAOERJING, s))
+            ? pinyin : cleanPinyin(output);
     }
 
     if (lang !== 'zh') { // apostrophes are important in Chinese pinyin to separate syllables within words
