@@ -87,7 +87,9 @@ function convertWord(startWord, inLang, outLang) {
     } else if (inLang === 'ms') {
         return malayJawi(properOrthography(startWord, inLang).toLowerCase());
     } else if (inLang === 'tr') {
-        return ottomanTurkish(properOrthography(startWord, inLang).toLowerCase());
+        // ottomanTurkish uses 0 to mark an unwritten vowel, so swap out literal zeros.
+        const word = properOrthography(startWord, inLang).toLowerCase().replaceAll('0', '\uE000');
+        return ottomanTurkish(word).replaceAll('\uE000', '0');
     } else if (inLang === 'zh') {
         return pinyinToXiaoerjing(properOrthography(startWord, inLang).toLowerCase());
     }
@@ -132,7 +134,7 @@ function properOrthography(input, lang) {
     }
 
     if (lang !== 'zh') { // apostrophes are important in Chinese pinyin to separate syllables within words
-      output = output.replaceAll("'", "");
+      output = output.replace(/['‘’ʼ]/g, "");
     }
 
     if (lang !== 'tr')
@@ -475,7 +477,7 @@ function ottomanTurkish(word) {
     const vow_map_m = VOW_MAP_MID_OTTOMAN;
     const vow_map_2 = VOW_MAP_2_OTTOMAN;
     word = word.replaceAll('_','0');
-    word = word.replace(/([^aıoueiöüâû0])/g, (_, p1) => cons_map[p1]);
+    word = word.replace(/([^aıoueiöüâû0])/g, (_, p1) => cons_map[p1] ?? p1);
     word = word.replace(/^([aıoueiöüâû0])/g, (_, p1) => vow_map_1[p1]);
     word = word.replace(/([aıoueiöüâû0])$/g, (_, p1) => vow_map_2[p1]);
     word = word.replace(/([aıoueiöüâû0])/g, (_, p1) => vow_map_m[p1]);
